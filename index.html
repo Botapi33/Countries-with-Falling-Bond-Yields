@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Countries with Falling Bond Yields | BondStats</title>
+
+<style>
+:root {
+  --bg:#07111d;
+  --panel:#0f1a2b;
+  --panel2:#152338;
+  --border:#263952;
+  --text:#f4f7fb;
+  --muted:#9db0c8;
+  --accent:#8eb8ff;
+  --down:#ff6b6b;
+}
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(180deg,#07111d,#0a1421);
+  color:var(--text);
+}
+
+.wrap {
+  max-width:1100px;
+  margin:auto;
+  padding:24px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:24px;
+  margin-bottom:18px;
+}
+
+h1 {
+  margin:0 0 10px;
+  font-size:36px;
+}
+
+p {
+  color:var(--muted);
+}
+
+.table-wrap {
+  overflow-x:auto;
+  margin-top:16px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td {
+  padding:14px;
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  text-align:left;
+}
+
+th {
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+.down {
+  color:var(--down);
+  font-weight:700;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<div class="panel">
+<h1>Countries with Falling Bond Yields</h1>
+<p>
+Countries currently showing the largest decreases in 10-year government bond yields.
+</p>
+<p id="meta">Loading data...</p>
+</div>
+
+<div class="panel">
+<h2>Top Falling Yields</h2>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Country</th>
+<th>Yield</th>
+<th>Change</th>
+<th>Date</th>
+</tr>
+</thead>
+
+<tbody id="table">
+<tr><td colspan="4">Loading...</td></tr>
+</tbody>
+
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+function fmt(v){
+  return isNaN(v) ? "—" : Number(v).toFixed(2);
+}
+
+fetch("https://botapi33.github.io/bondstats-global-yields/global_yields.json?ts="+Date.now())
+.then(r=>r.json())
+.then(data=>{
+
+  document.getElementById("meta").innerText =
+    "Updated: "+(data.meta?.lastUpdated || "—");
+
+  const countries = Object.values(data.countries||{})
+    .map(x=>({
+      label:x.label,
+      value:Number(x.value),
+      change:Number(x.change),
+      date:x.date
+    }))
+    .filter(x=>!isNaN(x.value) && !isNaN(x.change));
+
+  const falling = countries
+    .filter(x=>x.change < 0)
+    .sort((a,b)=>a.change - b.change)
+    .slice(0,20);
+
+  if(!falling.length){
+    document.getElementById("table").innerHTML =
+      `<tr><td colspan="4">No falling yields data</td></tr>`;
+    return;
+  }
+
+  document.getElementById("table").innerHTML = falling.map(x=>`
+    <tr>
+      <td>${x.label}</td>
+      <td>${fmt(x.value)}%</td>
+      <td class="down">${fmt(x.change)}</td>
+      <td>${x.date || "—"}</td>
+    </tr>
+  `).join("");
+
+});
+</script>
+
+</body>
+</html>
