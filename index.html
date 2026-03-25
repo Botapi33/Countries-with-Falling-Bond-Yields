@@ -1,161 +1,468 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Countries with Falling Bond Yields | BondStats</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countries with Falling Bond Yields | BondStats</title>
+  <meta
+    name="description"
+    content="Track the countries showing the strongest decreases in 10-year government bond yields using the latest available official data."
+  />
+  <style>
+    :root {
+      --bg: #07111d;
+      --panel: rgba(15, 26, 43, 0.96);
+      --panel-2: rgba(21, 35, 56, 0.98);
+      --border: #263952;
+      --text: #f4f7fb;
+      --muted: #9db0c8;
+      --accent: #8eb8ff;
+      --up: #8fd19e;
+      --down: #ff9b9b;
+      --max: 1180px;
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
 
-<style>
-:root {
-  --bg:#07111d;
-  --panel:#0f1a2b;
-  --panel2:#152338;
-  --border:#263952;
-  --text:#f4f7fb;
-  --muted:#9db0c8;
-  --accent:#8eb8ff;
-  --down:#ff6b6b;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(180deg,#07111d,#0a1421);
-  color:var(--text);
-}
+    html {
+      scroll-behavior: smooth;
+    }
 
-.wrap {
-  max-width:1100px;
-  margin:auto;
-  padding:24px;
-}
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(50, 80, 120, 0.35) 0%, transparent 28%),
+        linear-gradient(180deg, #07111d 0%, #0a1421 100%);
+      line-height: 1.6;
+    }
 
-.panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:24px;
-  margin-bottom:18px;
-}
+    .wrap {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 24px;
+    }
 
-h1 {
-  margin:0 0 10px;
-  font-size:36px;
-}
+    .hero,
+    .panel,
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
 
-p {
-  color:var(--muted);
-}
+    .hero,
+    .panel {
+      padding: 24px;
+      margin-bottom: 18px;
+    }
 
-.table-wrap {
-  overflow-x:auto;
-  margin-top:16px;
-}
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-weight: 700;
+      color: var(--accent);
+    }
 
-table {
-  width:100%;
-  border-collapse:collapse;
-}
+    h1 {
+      margin: 0 0 12px;
+      font-size: 44px;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+    }
 
-th,td {
-  padding:14px;
-  border-bottom:1px solid rgba(255,255,255,0.06);
-  text-align:left;
-}
+    h2 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
 
-th {
-  font-size:12px;
-  color:var(--muted);
-  text-transform:uppercase;
-}
+    p {
+      margin: 0;
+      color: var(--muted);
+    }
 
-.down {
-  color:var(--down);
-  font-weight:700;
-}
-</style>
+    .meta {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .summary {
+      margin-top: 18px;
+      font-size: 16px;
+      color: var(--text);
+      max-width: 900px;
+    }
+
+    .highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      padding: 18px;
+      background: var(--panel-2);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .value {
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .detail {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .up {
+      color: var(--up);
+      font-weight: 700;
+    }
+
+    .down {
+      color: var(--down);
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 14px;
+      background: rgba(21, 35, 56, 0.75);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      background: rgba(16, 28, 46, 0.95);
+      white-space: nowrap;
+    }
+
+    td {
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    tbody tr:hover {
+      background: rgba(255,255,255,.025);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .country {
+      font-weight: 600;
+    }
+
+    .insight-box {
+      margin-top: 10px;
+      background: rgba(21, 35, 56, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      color: var(--text);
+    }
+
+    .mini-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section-subtext {
+      margin-top: 4px;
+      color: var(--muted);
+    }
+
+    .empty {
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #7f93ac;
+    }
+
+    @media (max-width: 980px) {
+      .highlights {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 36px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        padding: 14px;
+      }
+
+      .hero,
+      .panel {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      h2 {
+        font-size: 22px;
+      }
+
+      .value {
+        font-size: 30px;
+      }
+    }
+  </style>
 </head>
-
 <body>
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">BondStats Tool</p>
+      <h1>Countries with Falling Bond Yields</h1>
+      <p>
+        A live view of the countries currently showing the strongest decreases in 10-year government bond yields.
+      </p>
+      <div class="meta" id="meta">Loading latest data...</div>
+      <div class="summary" id="summary">
+        Loading market summary...
+      </div>
+    </section>
 
-<div class="wrap">
+    <section class="highlights">
+      <div class="card">
+        <span class="label">Strongest Decline</span>
+        <div class="value down" id="strongest-fall">—</div>
+        <div class="detail" id="strongest-fall-detail">Loading...</div>
+      </div>
 
-<div class="panel">
-<h1>Countries with Falling Bond Yields</h1>
-<p>
-Countries currently showing the largest decreases in 10-year government bond yields.
-</p>
-<p id="meta">Loading data...</p>
-</div>
+      <div class="card">
+        <span class="label">Highest Yield Among Fallers</span>
+        <div class="value" id="highest-yield-faller">—</div>
+        <div class="detail" id="highest-yield-faller-detail">Loading...</div>
+      </div>
 
-<div class="panel">
-<h2>Top Falling Yields</h2>
+      <div class="card">
+        <span class="label">Countries Falling</span>
+        <div class="value" id="falling-count">—</div>
+        <div class="detail" id="falling-count-detail">Loading...</div>
+      </div>
+    </section>
 
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Country</th>
-<th>Yield</th>
-<th>Change</th>
-<th>Date</th>
-</tr>
-</thead>
+    <section class="panel">
+      <h2>Top Falling Yields</h2>
+      <p class="section-subtext">
+        The countries with the largest recent negative changes in 10-year government bond yields.
+      </p>
 
-<tbody id="table">
-<tr><td colspan="4">Loading...</td></tr>
-</tbody>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>Yield</th>
+              <th>Change</th>
+              <th>Observation Date</th>
+              <th>Frequency</th>
+            </tr>
+          </thead>
+          <tbody id="falling-table">
+            <tr>
+              <td colspan="5" class="empty">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-</table>
-</div>
+      <div class="mini-note">
+        This table uses the latest available official data. Update frequency depends on the underlying country series.
+      </div>
+    </section>
 
-</div>
+    <section class="panel">
+      <h2>What this suggests</h2>
+      <div class="insight-box" id="insight-box">
+        Loading interpretation...
+      </div>
+      <div class="footer-note">
+        Source: FRED via BondStats market data infrastructure.
+      </div>
+    </section>
+  </main>
 
-</div>
+  <script>
+    function fmtYield(v) {
+      if (v === null || v === undefined || isNaN(v)) return "—";
+      return Number(v).toFixed(2) + "%";
+    }
 
-<script>
-function fmt(v){
-  return isNaN(v) ? "—" : Number(v).toFixed(2);
-}
+    function fmtChange(v) {
+      if (v === null || v === undefined || isNaN(v)) return "—";
+      const sign = v > 0 ? "+" : "";
+      return sign + Number(v).toFixed(2);
+    }
 
-fetch("https://botapi33.github.io/bondstats-global-yields/global_yields.json?ts="+Date.now())
-.then(r=>r.json())
-.then(data=>{
+    function normalizeCountries(rawCountries) {
+      return Object.values(rawCountries || {})
+        .map(item => {
+          const value = typeof item.value === "number" ? item.value : Number(item.value);
+          const change =
+            item.change === null || item.change === undefined || item.change === ""
+              ? null
+              : Number(item.change);
 
-  document.getElementById("meta").innerText =
-    "Updated: "+(data.meta?.lastUpdated || "—");
+          return {
+            label: item.label || "Unknown",
+            value: isNaN(value) ? null : value,
+            change: isNaN(change) ? null : change,
+            date: item.date || "—",
+            frequency: item.frequency || "—"
+          };
+        })
+        .filter(item => item.value !== null);
+    }
 
-  const countries = Object.values(data.countries||{})
-    .map(x=>({
-      label:x.label,
-      value:Number(x.value),
-      change:Number(x.change),
-      date:x.date
-    }))
-    .filter(x=>!isNaN(x.value) && !isNaN(x.change));
+    function buildInsight(fallers) {
+      if (!fallers.length) {
+        return "No countries in the tracked set currently show a negative recent yield change in the available data.";
+      }
 
-  const falling = countries
-    .filter(x=>x.change < 0)
-    .sort((a,b)=>a.change - b.change)
-    .slice(0,20);
+      const strongest = fallers[0];
+      const highestYieldFaller = [...fallers].sort((a, b) => b.value - a.value)[0];
 
-  if(!falling.length){
-    document.getElementById("table").innerHTML =
-      `<tr><td colspan="4">No falling yields data</td></tr>`;
-    return;
-  }
+      const lines = [];
+      lines.push(
+        `${strongest.label} currently shows the strongest recent decline in 10-year government bond yields at ${fmtChange(strongest.change)}.`
+      );
+      lines.push(
+        `${highestYieldFaller.label} has the highest yield among the falling countries at ${fmtYield(highestYieldFaller.value)}.`
+      );
+      lines.push(
+        `Taken together, these moves can help highlight where financial conditions may be easing, where inflation expectations are softening, or where demand for sovereign bonds is increasing.`
+      );
 
-  document.getElementById("table").innerHTML = falling.map(x=>`
-    <tr>
-      <td>${x.label}</td>
-      <td>${fmt(x.value)}%</td>
-      <td class="down">${fmt(x.change)}</td>
-      <td>${x.date || "—"}</td>
-    </tr>
-  `).join("");
+      return lines.join(" ");
+    }
 
-});
-</script>
+    function makeRow(item) {
+      return `
+        <tr>
+          <td class="country">${item.label}</td>
+          <td>${fmtYield(item.value)}</td>
+          <td class="down">${fmtChange(item.change)}</td>
+          <td>${item.date}</td>
+          <td>${item.frequency}</td>
+        </tr>
+      `;
+    }
 
+    fetch("https://botapi33.github.io/bondstats-global-yields/global_yields.json?ts=" + Date.now())
+      .then(res => res.json())
+      .then(data => {
+        const countries = normalizeCountries(data.countries);
+
+        const falling = countries
+          .filter(x => x.change !== null && !isNaN(x.change) && x.change < 0)
+          .sort((a, b) => a.change - b.change);
+
+        document.getElementById("meta").textContent =
+          "Global file updated: " + (data.meta?.lastUpdated || "—") +
+          " • Source: " + (data.meta?.source || "FRED");
+
+        document.getElementById("summary").textContent =
+          "This tool highlights the countries currently experiencing the strongest downward moves in government bond yields using the latest available official data.";
+
+        if (!falling.length) {
+          document.getElementById("strongest-fall").textContent = "—";
+          document.getElementById("strongest-fall-detail").textContent = "No falling countries available";
+          document.getElementById("highest-yield-faller").textContent = "—";
+          document.getElementById("highest-yield-faller-detail").textContent = "No falling countries available";
+          document.getElementById("falling-count").textContent = "0";
+          document.getElementById("falling-count-detail").textContent = "Countries currently falling";
+          document.getElementById("falling-table").innerHTML =
+            '<tr><td colspan="5" class="empty">No falling yield data available.</td></tr>';
+          document.getElementById("insight-box").textContent = buildInsight(falling);
+          return;
+        }
+
+        const strongestFall = falling[0];
+        const highestYieldFaller = [...falling].sort((a, b) => b.value - a.value)[0];
+
+        document.getElementById("strongest-fall").textContent = fmtChange(strongestFall.change);
+        document.getElementById("strongest-fall-detail").textContent =
+          strongestFall.label + " • " + fmtYield(strongestFall.value) + " • " + strongestFall.date;
+
+        document.getElementById("highest-yield-faller").textContent = fmtYield(highestYieldFaller.value);
+        document.getElementById("highest-yield-faller-detail").textContent =
+          highestYieldFaller.label + " • " + fmtChange(highestYieldFaller.change);
+
+        document.getElementById("falling-count").textContent = String(falling.length);
+        document.getElementById("falling-count-detail").textContent = "Countries currently falling";
+
+        document.getElementById("falling-table").innerHTML =
+          falling.slice(0, 20).map(makeRow).join("");
+
+        document.getElementById("insight-box").textContent = buildInsight(falling);
+      })
+      .catch(() => {
+        document.getElementById("meta").textContent = "Unable to load live data.";
+        document.getElementById("summary").textContent = "Data unavailable.";
+        document.getElementById("strongest-fall").textContent = "—";
+        document.getElementById("strongest-fall-detail").textContent = "Data unavailable";
+        document.getElementById("highest-yield-faller").textContent = "—";
+        document.getElementById("highest-yield-faller-detail").textContent = "Data unavailable";
+        document.getElementById("falling-count").textContent = "—";
+        document.getElementById("falling-count-detail").textContent = "Data unavailable";
+        document.getElementById("falling-table").innerHTML =
+          '<tr><td colspan="5" class="empty">Error loading data.</td></tr>';
+        document.getElementById("insight-box").textContent =
+          "Market interpretation unavailable because the data could not be loaded.";
+      });
+  </script>
 </body>
 </html>
